@@ -1,0 +1,246 @@
+╔══════════════════════════════════════════════════════════════╗
+║        TransitX — PPT CONTENT (6 Slides)                    ║
+║        OOP Java Project | PBL Presentation                  ║
+╚══════════════════════════════════════════════════════════════╝
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+SLIDE 1 — TITLE SLIDE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  [Big Title]
+  TransitX
+  Bus Management System
+
+  [Subtitle]
+  Object-Oriented Programming — Final Project
+  2nd Semester | BS Computer Science
+
+  [Your Name]
+  [Roll Number]
+  [Riphah International University]
+
+  [Small note at bottom]
+  Built with: Java | Java Swing | MySQL | JDBC
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+SLIDE 2 — PROJECT OVERVIEW
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  [Heading]
+  What is TransitX?
+
+  [Left side — Problem]
+  Problem:
+  Managing buses, routes, and ticket bookings
+  manually is slow, error-prone, and inefficient.
+
+  [Right side — Solution]
+  Solution:
+  A desktop application that automates the entire
+  process for three types of users.
+
+  [3 boxes at the bottom]
+
+  ADMIN              DISPATCHER           PASSENGER
+  ─────              ──────────           ─────────
+  View all           Add Buses            Search trips
+  registered         Add Routes           Book ticket
+  users              Add Schedules        Cancel ticket
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+SLIDE 3 — OOP CONCEPTS USED
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  [Heading]
+  OOP Concepts Applied
+
+  [Table — 2 columns]
+
+  CONCEPT           HOW IT IS USED IN TransitX
+  ──────────────────────────────────────────────────────────
+  Abstraction       User is an abstract class —
+                    cannot be created directly
+
+  Inheritance       Admin, Dispatcher, Passenger
+                    all extend User  (IS-A relationship)
+
+  Polymorphism      getDashboardTitle() returns different
+                    text depending on the user's role
+
+  Encapsulation     All fields in Bus, Route, User
+                    are private — accessed via getters/setters
+
+  Interface         Reportable interface with getSummary()
+
+  Enum              BusStatus — ACTIVE, MAINTENANCE
+
+  Exception         DatabaseException, ValidationException
+  Handling          for clean error messages
+
+  Collections       ArrayList<Bus>, List<Route>
+                    to store database results
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+SLIDE 4 — SYSTEM ARCHITECTURE
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  [Heading]
+  Project Architecture (3-Layer Design)
+
+  [Flow Diagram — top to bottom arrows]
+
+  ┌─────────────────────────────────────────┐
+  │           UI Layer  (ui/)               │
+  │   LoginFrame  |  DashboardFrame         │
+  │   PassengerPanel  |  BusManagementPanel │
+  └──────────────────┬──────────────────────┘
+                     │  calls
+  ┌──────────────────▼──────────────────────┐
+  │           DAO Layer  (dao/)             │
+  │   UserDAO  |  BusDAO  |  RouteDAO       │
+  │   TicketDAO  (SQL queries via JDBC)     │
+  └──────────────────┬──────────────────────┘
+                     │  connects
+  ┌──────────────────▼──────────────────────┐
+  │         Database  (MySQL)               │
+  │   users | buses | routes                │
+  │   schedules | tickets                   │
+  └─────────────────────────────────────────┘
+
+  [Small note]
+  Model Layer (model/) — Bus, Route, User, Admin,
+  Dispatcher, Passenger — used across all layers.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+SLIDE 5 — DATABASE DESIGN
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  [Heading]
+  Database — transitx_simple (MySQL)
+
+  [5 small boxes showing tables]
+
+  USERS                    BUSES
+  ─────────────────        ──────────────────
+  user_id (PK)             bus_id (PK)
+  full_name                plate_number
+  email                    capacity
+  password                 bus_type
+  role                     status
+  phone                    driver_name
+
+
+  ROUTES                   SCHEDULES
+  ──────────────────        ──────────────────
+  route_id (PK)             schedule_id (PK)
+  source                    bus_id (FK → buses)
+  destination               route_id (FK → routes)
+  distance                  departure_time
+  fare                      arrival_time
+  estimated_time            status
+
+
+  TICKETS
+  ──────────────────────────
+  ticket_id (PK)
+  passenger_id (FK → users)
+  schedule_id (FK → schedules)
+  ticket_number
+  seat_number
+  ticket_status
+
+  [Key point at bottom]
+  Foreign Keys link tables together.
+  ON DELETE CASCADE — deleting a bus removes its schedules automatically.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+SLIDE 6 — KEY FEATURES + DEMO FLOW
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  [Heading]
+  System Features
+
+  [Left column — Features List]
+
+  Login & Registration
+    • 3 roles: Admin, Dispatcher, Passenger
+    • Form validation (email format, password length)
+    • Password confirmation check
+
+  Passenger Features
+    • View all upcoming trips automatically
+    • Search trips by city and bus type
+    • Book a ticket with confirmation dialog
+    • Cancel a confirmed booking
+    • Ticket number auto-generated (TX-00001)
+
+  Dispatcher Features
+    • Add / Delete buses
+    • Add / Delete routes
+    • Assign bus to route with date and time
+    • All managed in one tabbed panel
+
+  Admin Features
+    • View all registered users in a table
+
+  [Right column — Demo Screenshots]
+  [Insert screenshots of:]
+    1. Login Screen
+    2. Passenger Panel (trips table)
+    3. Book Ticket confirmation
+    4. Dispatcher Tabs (Buses/Routes/Schedules)
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+SLIDE 7 — CONCLUSION
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  [Heading]
+  What We Learned
+
+  [Left — Achievements]
+  Achieved:
+    ✓ Applied all core OOP concepts in one project
+    ✓ Connected Java to a real MySQL database using JDBC
+    ✓ Built a working desktop GUI with Java Swing
+    ✓ Implemented role-based login system
+    ✓ Used DAO pattern to separate database from UI
+    ✓ Handled exceptions with custom exception classes
+
+  [Right — Challenges]
+  Challenges Faced:
+    • Understanding JDBC connection setup
+    • Managing foreign key relationships in SQL
+    • Lambda expressions and effectively final variables
+    • Laying out Swing components correctly
+
+  [Bottom — Summary line]
+  TransitX successfully demonstrates Object-Oriented Programming
+  through a real-world, working desktop application.
+
+  [Footer]
+  Thank You
+  Questions?
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+DESIGN TIPS FOR YOUR PPT
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Colors to use:
+    Background : White  (#FFFFFF)
+    Headings   : Dark Blue  (#1E3A8A)
+    Accent     : Medium Blue  (#2563EB)
+    Highlight  : Teal/Green  (#16A34A)
+    Text       : Dark Gray  (#1E293B)
+
+  Font suggestions:
+    Title      : Calibri Bold, 40pt
+    Headings   : Calibri Bold, 28pt
+    Body text  : Calibri, 18pt
+    (Keep font size 18pt minimum so the examiner can read from a distance)
+
+  Slide layout tips:
+    • Use bullet points, not paragraphs
+    • Maximum 6 bullet points per slide
+    • Add 1 or 2 screenshots on Slide 6 (take them from your running app)
+    • Keep slides clean — not too much text
+    • Use the same color theme on every slide for consistency

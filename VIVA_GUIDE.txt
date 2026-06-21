@@ -1,0 +1,750 @@
+╔══════════════════════════════════════════════════════════════════════════════╗
+║           TransitX — VIVA PREPARATION GUIDE (PBL)                          ║
+║           OOP Java Project | 2nd Semester | Riphah International University ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+This file explains the project in simple English — how the code runs,
+what each part does, and how to answer viva questions confidently.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+SECTION 1 — WHAT IS THIS PROJECT?
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+TransitX is a Bus Management System. It has 3 types of users:
+
+  • ADMIN       → Can view all registered users in the system.
+  • DISPATCHER  → Can add buses, routes, and schedules.
+  • PASSENGER   → Can search trips, book a ticket, and cancel it.
+
+The project connects to a MySQL database called "transitx_simple".
+The user interface is built using Java Swing (windows, buttons, tables).
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+SECTION 2 — PROJECT STRUCTURE (4 LAYERS)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+The project is divided into 4 layers. Think of it like a restaurant:
+
+  LAYER 1 — MODEL (model/)
+  ─────────────────────────
+  These are the "ingredients" — Java classes that represent real-world things.
+    • User.java       → abstract class for any user
+    • Admin.java      → extends User (is a User + admin features)
+    • Dispatcher.java → extends User (is a User + dispatcher features)
+    • Passenger.java  → extends User (is a User + passenger features)
+    • Bus.java        → represents a bus (plate, capacity, driver, type)
+    • Route.java      → represents a route (from, to, fare, distance)
+
+  LAYER 2 — DAO (dao/)
+  ─────────────────────
+  DAO = Data Access Object. These classes talk to the database.
+  Think of them as "waiters" who go to the kitchen (database) and bring food (data).
+    • UserDAO.java    → login user, register user, get all users
+    • BusDAO.java     → add bus, get all buses, delete bus
+    • RouteDAO.java   → add route, get all routes, delete route
+    • TicketDAO.java  → get trips, book ticket, cancel ticket, manage schedules
+
+  LAYER 3 — UI (ui/)
+  ───────────────────
+  These are the actual windows the user sees (Java Swing).
+    • LoginFrame.java       → the login window
+    • RegistrationFrame.java→ the "create account" window
+    • DashboardFrame.java   → the main window after login
+    • AdminPanel.java       → admin's user table
+    • BusManagementPanel.java → dispatcher's tabbed panel
+    • PassengerPanel.java   → search trips + book + my tickets
+
+  LAYER 4 — DATABASE (database/)
+  ────────────────────────────────
+  • DBConnection.java       → connects to MySQL database
+  • DatabaseInitializer.java→ creates tables + inserts sample data on startup
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+SECTION 3 — OOP CONCEPTS USED (with examples from the code)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+1. ABSTRACTION
+   ────────────
+   Definition: Hiding complex details and showing only what is needed.
+
+   In TransitX:
+   → User.java is an ABSTRACT class. You cannot create a "User" object directly.
+     You must create Admin, Dispatcher, or Passenger.
+
+   Code example:
+     public abstract class User {
+         public abstract String getDashboardTitle();  ← abstract method
+     }
+
+   Why abstract? Because every user has a dashboard, but each one is different.
+   We force every subclass to define its own getDashboardTitle().
+
+   ──────────────────────────────────────────────────────────────────────────
+
+2. INHERITANCE
+   ────────────
+   Definition: A child class gets all properties and methods of its parent class.
+   Keyword: extends
+
+   In TransitX:
+   → Admin, Dispatcher, Passenger all EXTEND User.
+   → They get userId, name, email, password, role, phone from User automatically.
+   → They also add their own behavior.
+
+   Code example:
+     public class Admin extends User {      ← Admin IS-A User
+         public String getDashboardTitle() {
+             return "Admin — User Management";
+         }
+     }
+
+   You can say: "Admin inherits from User. Admin IS-A User."
+
+   ──────────────────────────────────────────────────────────────────────────
+
+3. POLYMORPHISM
+   ─────────────
+   Definition: One method name behaves differently depending on the object.
+   "Many forms."
+
+   In TransitX:
+   → getDashboardTitle() is called on a User reference.
+   → But the ACTUAL object decides what it returns.
+
+   Code example:
+     User u = new Admin(...);
+     u.getDashboardTitle();  → returns "Admin — User Management"
+
+     User u = new Passenger(...);
+     u.getDashboardTitle();  → returns "Passenger — Book Your Trip"
+
+   Same method name (getDashboardTitle), different output. That is polymorphism.
+
+   Where you see this in DashboardFrame.java:
+     JLabel title = new JLabel("TransitX  |  " + user.getDashboardTitle());
+   Here "user" could be Admin, Dispatcher, or Passenger. Java picks the right one.
+
+   ──────────────────────────────────────────────────────────────────────────
+
+4. ENCAPSULATION
+   ──────────────
+   Definition: Keeping class data private and accessing it through methods.
+   "Data hiding."
+
+   In TransitX:
+   → In Bus.java, all fields (plate, capacity, etc.) are PRIVATE.
+   → You cannot write:  bus.plate = "ABC"  (this gives an error)
+   → You must write:    bus.getPlate()  or  bus.setPlate("ABC")
+
+   Code example:
+     public class Bus {
+         private String plate;        ← private — cannot access directly
+         public String getPlate() { return plate; }    ← getter
+         public void setPlate(String p) { plate = p; } ← setter
+     }
+
+   Why? To protect data from being changed incorrectly.
+
+   ──────────────────────────────────────────────────────────────────────────
+
+5. INTERFACE
+   ──────────
+   Definition: A contract that says "any class that implements me MUST
+   have this method."
+
+   In TransitX:
+   → Reportable.java is an interface with one method: getSummary()
+   → Any class can implement it and promise to provide getSummary()
+
+   Code example (Reportable.java):
+     public interface Reportable {
+         String getSummary();
+     }
+
+   If Bus implements Reportable, it MUST have getSummary() or it won't compile.
+
+   ──────────────────────────────────────────────────────────────────────────
+
+6. ENUM
+   ─────
+   Definition: A special type that holds a fixed set of constant values.
+
+   In TransitX:
+   → BusStatus.java has:  ACTIVE, MAINTENANCE
+   → You cannot put any other value. It prevents mistakes like typing "activ" wrong.
+
+   Code example:
+     public enum BusStatus {
+         ACTIVE, MAINTENANCE
+     }
+
+   Usage: BusStatus.ACTIVE  or  BusStatus.MAINTENANCE
+
+   ──────────────────────────────────────────────────────────────────────────
+
+7. EXCEPTION HANDLING
+   ───────────────────
+   Definition: Handling errors gracefully so the program doesn't crash.
+
+   In TransitX, we have 2 custom exception classes:
+   → DatabaseException.java — for database errors (connection failed, SQL error)
+   → ValidationException.java — for input errors (empty name, wrong email, etc.)
+
+   Code example (in UserDAO.java):
+     public void register(...) {
+         if (name.trim().isEmpty())
+             throw new ValidationException("Full name is required.");
+         ...
+         try {
+             // SQL insert
+         } catch (SQLException e) {
+             throw new DatabaseException("Registration failed: " + e.getMessage());
+         }
+     }
+
+   In the UI (RegistrationFrame.java), we catch it:
+     try {
+         dao.register(...);
+     } catch (ValidationException e) {
+         JOptionPane.showMessageDialog(this, e.getMessage());
+     }
+
+   ──────────────────────────────────────────────────────────────────────────
+
+8. COLLECTIONS (ArrayList / List)
+   ────────────────────────────────
+   Definition: ArrayList is a dynamic array that can grow or shrink.
+   Part of Java Collections Framework.
+
+   In TransitX (BusDAO.java):
+     public List<Bus> getAll() {
+         List<Bus> list = new ArrayList<>();   ← create empty list
+         while (rs.next())
+             list.add(new Bus(...));           ← add each bus from DB
+         return list;                          ← return the full list
+     }
+
+   The UI then loops through this list to fill the table.
+
+   ──────────────────────────────────────────────────────────────────────────
+
+9. JDBC (Java Database Connectivity)
+   ────────────────────────────────────
+   Definition: Java library for connecting to and querying a database.
+
+   Steps in every DAO:
+     1. Get a Connection from DBConnection.get()
+     2. Write a PreparedStatement (SQL with ? placeholders)
+     3. Set the ? values
+     4. Execute and read the ResultSet
+     5. Connection auto-closes (try-with-resources)
+
+   Code example (BusDAO.java):
+     Connection c = DBConnection.get();
+     PreparedStatement p = c.prepareStatement("SELECT * FROM buses");
+     ResultSet rs = p.executeQuery();
+     while (rs.next()) {
+         String plate = rs.getString("plate_number");
+     }
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+SECTION 4 — DRY RUN (Step-by-step what happens when you run the program)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+STEP 1 — Main.java runs first
+──────────────────────────────
+  Code:
+    DatabaseInitializer.init();
+    SwingUtilities.invokeLater(LoginFrame::new);
+
+  What happens:
+  → DatabaseInitializer.init() runs.
+  → It connects to MySQL and creates 5 tables IF they don't exist:
+       users, buses, routes, schedules, tickets
+  → It inserts sample data (4 users, 8 buses, 6 routes, 10 schedules).
+  → Then LoginFrame opens in the Swing Event Dispatch Thread.
+
+────────────────────────────────────────────────────────────────────────────
+
+STEP 2 — User sees the Login Window (LoginFrame.java)
+──────────────────────────────────────────────────────
+  The window shows:
+    • "TransitX" header
+    • Email field
+    • Password field
+    • "Login" button  (calls doLogin())
+    • "Create Account" button  (opens RegistrationFrame)
+    • Hint: "Try: sara@transit.com / sara123"
+
+  If user clicks "Login":
+    doLogin() runs →
+      emailField.getText()  → gets the email typed
+      passField.getPassword() → gets the password
+      dao.login(email, password)  is called →
+
+      Inside UserDAO.login():
+        SQL: SELECT * FROM users WHERE email=? AND password=?
+        If no row found  → return null → show "Wrong email or password"
+        If row found:
+           Read role from database
+           if role = "ADMIN"      → return new Admin(...)
+           if role = "DISPATCHER" → return new Dispatcher(...)
+           else                   → return new Passenger(...)
+
+      Back in doLogin():
+        SessionManager.set(user)   → saves logged-in user in memory
+        dispose()                  → closes login window
+        new DashboardFrame()       → opens the main window
+
+────────────────────────────────────────────────────────────────────────────
+
+STEP 3 — Main Window opens (DashboardFrame.java)
+─────────────────────────────────────────────────
+  DashboardFrame reads: user = SessionManager.get()
+
+  It builds:
+    • A top blue bar showing:
+        "TransitX | [dashboard title]"  and "Logged in as: [name]"  and "Log Out" button
+    • A content area — which panel to show depends on user's role:
+
+        if PASSENGER  → show PassengerPanel
+        if ADMIN      → show AdminPanel
+        if DISPATCHER → show BusManagementPanel (with 3 tabs)
+
+  POLYMORPHISM HERE:
+    user.getDashboardTitle() is called.
+    If user is Passenger → returns "Passenger — Book Your Trip"
+    If user is Admin     → returns "Admin — User Management"
+    Same method, different result = Polymorphism.
+
+────────────────────────────────────────────────────────────────────────────
+
+STEP 4A — PASSENGER flow
+─────────────────────────
+  PassengerPanel opens.
+
+  1. Constructor runs:
+       loadAll()      → calls dao.getTrips("", "", "ALL")
+       loadMyTickets()→ calls dao.myTickets(passengerId)
+
+  2. dao.getTrips() runs this SQL:
+       SELECT schedule_id, plate_number, bus_type, source, destination,
+              fare, departure_time, arrival_time, estimated_time,
+              (capacity - confirmed_bookings) AS seats
+       FROM schedules JOIN buses JOIN routes
+       WHERE departure_time > NOW()
+       ORDER BY departure_time
+
+     Returns a List<Object[]> — each Object[] is one row of trip data.
+
+  3. Each trip row is added to the trips table with columns:
+     # | Bus | Type | From | To | Fare | Departure | Arrival | Duration | Seats Left
+
+  4. Passenger selects a row and clicks "Book This Trip":
+       bookTrip() runs →
+         Shows confirmation dialog
+         Calls dao.book(passengerId, scheduleId) →
+
+         Inside TicketDAO.book():
+           Check if seats available:
+             SELECT capacity, COUNT(confirmed tickets) as booked
+             WHERE schedule_id = ?
+           If booked >= capacity → throw ValidationException("No seats left")
+           Else:
+             seat = "S-01" (or S-02, S-03... depending on booked count)
+             INSERT INTO tickets (passenger_id, schedule_id, ticket_number, seat...)
+             Generate ticket number: "TX-00001"
+             UPDATE tickets SET ticket_number = "TX-00001"
+             Return "TX-00001"
+
+         Back in bookTrip():
+           Show "Ticket booked! Ticket Number: TX-00001"
+           Reload trips table (seat count decreases by 1)
+           Reload My Tickets table (new ticket appears)
+
+  5. Passenger selects a ticket and clicks "Cancel Booking":
+       cancelBooking() runs →
+         Check status is "CONFIRMED"
+         Call dao.cancel(ticketId, passengerId) →
+           UPDATE tickets SET ticket_status='CANCELLED'
+           WHERE ticket_id=? AND passenger_id=? AND ticket_status='CONFIRMED'
+         Show "Booking cancelled"
+         Reload both tables
+
+────────────────────────────────────────────────────────────────────────────
+
+STEP 4B — DISPATCHER flow
+──────────────────────────
+  BusManagementPanel opens with 3 tabs.
+
+  TAB 1 — BUSES:
+    • On load: busDAO.getAll() → SELECT * FROM buses → fills table
+    • "Add Bus" button:
+        Reads plate, capacity, type, driver from form
+        Validates (plate not empty, capacity > 0)
+        busDAO.add(...) → INSERT INTO buses (...)
+        Refreshes table
+
+    • "Delete" button:
+        Gets selected row → gets bus_id from table
+        busDAO.delete(id) → DELETE FROM buses WHERE bus_id=?
+        Refreshes table
+
+  TAB 2 — ROUTES:
+    Same pattern as Buses but for routes table.
+
+  TAB 3 — SCHEDULES:
+    • Bus and Route dropdowns filled from busDAO.getAll() and routeDAO.getAll()
+    • Departure/Arrival typed as: 2026-06-20 08:00
+    • "Add Schedule" button:
+        Gets bus_id from selected bus, route_id from selected route
+        TicketDAO.addSchedule(busId, routeId, dep, arr) →
+          INSERT INTO schedules (bus_id, route_id, departure_time, arrival_time, status)
+        Refreshes table
+
+────────────────────────────────────────────────────────────────────────────
+
+STEP 4C — ADMIN flow
+──────────────────────
+  AdminPanel opens.
+  Calls userDAO.getAllUsers() → SELECT user_id, full_name, email, role, phone
+  Shows all users in a table.
+  "Refresh" button reloads the table.
+
+────────────────────────────────────────────────────────────────────────────
+
+STEP 5 — Registration (RegistrationFrame.java)
+───────────────────────────────────────────────
+  Opened from Login screen via "Create Account" button.
+
+  User fills: Name, Email, Password, Confirm Password, Phone, Role
+
+  "Sign Up" button → doRegister() runs:
+    1. Checks passwords match (client-side check)
+    2. Calls dao.register(name, email, password, phone, role)
+
+    Inside UserDAO.register():
+      Validates:
+        name not empty?
+        email contains "@"?
+        password 6+ characters?
+        phone 10+ digits?
+        email not already in database?   ← calls emailExists() SQL check
+      If all pass:
+        INSERT INTO users (full_name, email, password, role, phone)
+
+    Back in doRegister():
+      Shows "Account created! You can now log in with: [email]"
+      dispose() → closes registration window
+      User goes back to Login and logs in
+
+────────────────────────────────────────────────────────────────────────────
+
+STEP 6 — Logout
+────────────────
+  User clicks "Log Out" button in DashboardFrame.
+    SessionManager.logout()  → sets current user to null
+    dispose()                → closes dashboard window
+    new LoginFrame()         → opens login window again
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+SECTION 5 — DATABASE TABLES (Simple explanation)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+TABLE: users
+  user_id | full_name | email | password | role | phone
+  Stores every registered person. Role = ADMIN / DISPATCHER / PASSENGER.
+
+TABLE: buses
+  bus_id | plate_number | capacity | bus_type | status | driver_name
+  Stores the bus fleet. Type = AC / Non-AC / Luxury / Mini.
+
+TABLE: routes
+  route_id | source | destination | distance | fare | estimated_time
+  A "route" is a city pair. e.g. Lahore → Islamabad, Rs.1200, 4 hrs 30 min.
+
+TABLE: schedules
+  schedule_id | bus_id | route_id | departure_time | arrival_time | status
+  A schedule = one specific bus on one specific route at a specific time.
+  bus_id is a FOREIGN KEY linking to buses.
+  route_id is a FOREIGN KEY linking to routes.
+
+TABLE: tickets
+  ticket_id | passenger_id | schedule_id | ticket_number | seat_number | ticket_status
+  Created when a passenger books. Status = CONFIRMED or CANCELLED.
+  passenger_id → links to users. schedule_id → links to schedules.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+SECTION 6 — DEMO LOGIN ACCOUNTS (for testing)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  Role          Email                     Password
+  ──────────────────────────────────────────────────
+  Admin         admin@transit.com         admin123
+  Dispatcher    dispatch@transit.com      dispatch123
+  Passenger     sara@transit.com          sara123
+  Passenger     ali@transit.com           ali123
+
+  Or create your own account using the "Create Account" button on Login screen.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+SECTION 7 — EXPECTED VIVA QUESTIONS AND ANSWERS
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Q1. What is this project about?
+  → TransitX is a Bus Management System. It allows an Admin to manage users,
+    a Dispatcher to manage buses, routes, and schedules, and a Passenger to
+    search available trips, book tickets, and cancel bookings.
+    It uses Java Swing for the UI and MySQL for the database.
+
+──────────────────────────────────────────────────────────────────────────────
+
+Q2. What OOP concepts have you used?
+  → I have used:
+    1. Abstraction   – User is an abstract class
+    2. Inheritance   – Admin, Dispatcher, Passenger extend User
+    3. Polymorphism  – getDashboardTitle() behaves differently per subclass
+    4. Encapsulation – All fields in Bus, Route, User are private with getters/setters
+    5. Interface     – Reportable interface with getSummary()
+    6. Enum          – BusStatus (ACTIVE, MAINTENANCE)
+    7. Exception Handling – DatabaseException, ValidationException
+    8. Collections   – ArrayList<Bus>, List<Route> in DAO classes
+
+──────────────────────────────────────────────────────────────────────────────
+
+Q3. What is an abstract class? Where have you used it?
+  → An abstract class is a class that cannot be instantiated directly.
+    It can have abstract methods that subclasses must implement.
+    In my project, User is abstract. You cannot write "new User()".
+    You must create new Admin(), new Dispatcher(), or new Passenger().
+    The method getDashboardTitle() is abstract — every subclass provides its own version.
+
+──────────────────────────────────────────────────────────────────────────────
+
+Q4. What is the difference between abstract class and interface?
+  → Abstract class:
+      - Can have both abstract AND non-abstract methods
+      - Can have instance variables (fields)
+      - A class can extend only ONE abstract class
+      - Used when classes share common state/behavior
+
+    Interface:
+      - All methods are abstract by default (in older Java)
+      - Cannot have instance variables (only constants)
+      - A class can implement MULTIPLE interfaces
+      - Used to define a contract
+
+    In my project: User is abstract class (has fields like name, email).
+                   Reportable is an interface (just declares getSummary()).
+
+──────────────────────────────────────────────────────────────────────────────
+
+Q5. What is polymorphism? Give a real example from your code.
+  → Polymorphism means "many forms." The same method name behaves differently
+    based on the actual object type.
+
+    In DashboardFrame.java:
+      User user = SessionManager.get();
+      new JLabel("TransitX | " + user.getDashboardTitle());
+
+    If user is Admin     → "TransitX | Admin — User Management"
+    If user is Passenger → "TransitX | Passenger — Book Your Trip"
+
+    Same code, different output depending on who logged in.
+
+──────────────────────────────────────────────────────────────────────────────
+
+Q6. What is encapsulation? Why is it important?
+  → Encapsulation means hiding data inside a class and only exposing it
+    through controlled methods (getters/setters).
+
+    In Bus.java, the plate number is private:
+      private String plate;
+
+    You cannot access it directly. You must call:
+      bus.getPlate()    to read it
+      bus.setPlate("X") to change it
+
+    This is important because it protects data from being changed incorrectly.
+    For example, we could add validation in setCapacity() to reject negative numbers.
+
+──────────────────────────────────────────────────────────────────────────────
+
+Q7. What is a DAO? Why did you use it?
+  → DAO stands for Data Access Object.
+    It is a design pattern where all database operations for one table are
+    put in one class.
+
+    Instead of writing SQL everywhere in the UI, we put SQL inside DAO classes:
+      BusDAO   → all SQL for the buses table
+      UserDAO  → all SQL for the users table
+      TicketDAO → all SQL for tickets and schedules
+
+    Why? Because if the database changes, we only update the DAO, not the whole program.
+    It separates UI logic from database logic. This is good design.
+
+──────────────────────────────────────────────────────────────────────────────
+
+Q8. What is a PreparedStatement? Why not use Statement?
+  → PreparedStatement is used to run SQL with parameters (the ? placeholders).
+
+    Example:
+      PreparedStatement p = c.prepareStatement("SELECT * FROM users WHERE email=?");
+      p.setString(1, email);
+
+    Why not regular Statement?
+      Statement would require: "SELECT * FROM users WHERE email='" + email + "'"
+      This is dangerous — a hacker can type:  ' OR '1'='1
+      This attack is called SQL Injection.
+      PreparedStatement prevents SQL injection by treating the input as data, not SQL.
+
+──────────────────────────────────────────────────────────────────────────────
+
+Q9. What is a Foreign Key? Where have you used it?
+  → A foreign key is a column in one table that refers to the primary key
+    of another table. It creates a relationship between tables.
+
+    In my database:
+      schedules.bus_id   → references buses.bus_id
+      schedules.route_id → references routes.route_id
+      tickets.passenger_id → references users.user_id
+      tickets.schedule_id  → references schedules.schedule_id
+
+    This means you cannot add a schedule for a bus that doesn't exist.
+    If you delete a bus, all its schedules are also deleted (ON DELETE CASCADE).
+
+──────────────────────────────────────────────────────────────────────────────
+
+Q10. What is exception handling? What is the difference between checked
+     and unchecked exceptions?
+  → Exception handling allows the program to handle errors gracefully
+    instead of crashing.
+
+    Checked Exception:
+      Must be declared with "throws" or caught with try-catch.
+      Example: SQLException — Java forces you to handle it.
+
+    Unchecked Exception (RuntimeException):
+      Does not need to be declared. Propagates automatically.
+      Example: ValidationException and DatabaseException in my project.
+      I made them RuntimeException so I don't need "throws" on every method.
+
+    In my project:
+      When a user registers with an empty name:
+        throw new ValidationException("Full name is required.")
+      This is caught in the UI and shown as a popup message.
+
+──────────────────────────────────────────────────────────────────────────────
+
+Q11. What is the Collections framework? Where have you used it?
+  → Java Collections Framework provides ready-made data structures.
+    The most common is ArrayList — a dynamic list that grows as needed.
+
+    In BusDAO.java:
+      List<Bus> list = new ArrayList<>();
+      while (rs.next())
+          list.add(new Bus(...));
+      return list;
+
+    I used List<Bus> to store all buses fetched from the database.
+    The UI then iterates over this list to fill the table.
+
+──────────────────────────────────────────────────────────────────────────────
+
+Q12. What is SessionManager? Why did you use it?
+  → SessionManager is a class that stores the currently logged-in user
+    in a static variable so any class can access it.
+
+    After login:
+      SessionManager.set(user);   → saves the logged-in user
+
+    In PassengerPanel:
+      int uid = SessionManager.get().getUserId();  → gets their ID
+
+    Why? Because passing the user object to every class would be complicated.
+    Static storage lets any panel access the current user without parameters.
+
+──────────────────────────────────────────────────────────────────────────────
+
+Q13. What is Java Swing? How did you build the UI?
+  → Java Swing is a library for building desktop graphical user interfaces.
+    Key components used:
+      JFrame      → main window
+      JPanel      → a section/container inside the window
+      JButton     → a clickable button
+      JTable      → shows data in rows and columns
+      JTextField  → text input box
+      JComboBox   → dropdown menu
+      JScrollPane → adds scrollbars to a table or panel
+      BoxLayout   → stacks components vertically
+      BorderLayout→ divides panel into North/South/East/West/Center
+      FlowLayout  → places components in a row
+
+Q14. What is inheritance? How is it different from composition?
+  → Inheritance (IS-A): A child class extends a parent class and inherits its methods.
+      Admin extends User — Admin IS-A User.
+
+    Composition (HAS-A): A class contains an object of another class.
+      BusManagementPanel has a BusDAO object — it USES it.
+        private final BusDAO busDAO = new BusDAO();
+
+    I used both. Inheritance for the user types. Composition for DAOs inside panels.
+
+──────────────────────────────────────────────────────────────────────────────
+
+Q15. What happens if the database is not running?
+  → DBConnection.get() calls DriverManager.getConnection().
+    If MySQL is not running, it throws a SQLException.
+    This is caught in the DAO and re-thrown as DatabaseException.
+    The UI catches DatabaseException and shows a popup message.
+    The program does not crash — it shows the error to the user.
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+SECTION 8 — KEY TERMS (Quick Reference)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  extends      → used for inheritance (class A extends B)
+  implements   → used for interface (class A implements B)
+  abstract     → class or method that must be overridden
+  @Override    → tells Java this method overrides a parent method
+  final        → variable/method that cannot be changed/overridden
+  static       → belongs to the class, not to an object
+  private      → only accessible within the same class
+  public       → accessible from anywhere
+  null         → means "no object" — variable has no value assigned
+  new          → creates a new object in memory
+  throws       → declares that a method may throw an exception
+  try-catch    → handle exceptions without crashing
+  ArrayList    → a dynamic list from Java Collections
+  JTable       → Swing component to show tabular data
+  DAO          → Data Access Object (database layer pattern)
+  JDBC         → Java Database Connectivity (library for MySQL)
+  SQL          → Structured Query Language (for database queries)
+  PRIMARY KEY  → unique ID for each row in a table
+  FOREIGN KEY  → links one table to another
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+SECTION 9 — HOW TO EXPLAIN THE PROJECT IN 1 MINUTE (Elevator Pitch)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+  "TransitX is a Bus Management System built in Java using OOP concepts.
+   The system has three roles: Admin, Dispatcher, and Passenger.
+
+   I used an abstract class called User as the base, and Admin, Dispatcher,
+   and Passenger all extend it — this demonstrates inheritance and polymorphism.
+
+   The DAO pattern separates database logic from the UI. Each DAO class
+   handles SQL for one table using JDBC and PreparedStatements.
+
+   A Passenger can log in, search available trips by city, book a ticket,
+   and cancel it. The Dispatcher can add buses, routes, and schedules.
+   The Admin can view all registered users.
+
+   The database has 5 tables: users, buses, routes, schedules, and tickets.
+   Foreign keys connect them — a ticket references both a passenger and a schedule.
+
+   The UI is built with Java Swing using JFrame, JTable, JButton, and JPanel."
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+                    Good luck in your PBL viva!
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
